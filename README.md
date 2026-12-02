@@ -17,6 +17,24 @@ Unzip the release and run `node cli.mjs serve --port 0` with **Node.js 22+**. Op
 
 [Full-size workstation](docs/media/workbench.png) · [Input fields, witness rules and recovery](docs/architecture.md) · [The maintainer use case](docs/research.md) · [21/24-seat upstream format check](docs/keyboard-control.md)
 
+### Read one switch trace
+
+**Mark in** stays at physical anchor `1,0` in both captures. Its *candidate design* calls for matrix row 0, column 2. The link on screen shows that declared address, **not** an electrical reading.
+
+| Before · open discrepancy | After · named retest |
+|---|---|
+| [![Mark in has a recorded 0,1 reading but the selected design expects 0,2](docs/media/trace-before.png)](docs/media/trace-before.png) | [![The same physical seat with a reviewed 0,2 practice observation](docs/media/trace-after.png)](docs/media/trace-after.png) |
+| The existing exercise record says `[0,1]`; the mismatch stays visible. | The exercise reviewer records a new `[0,2]` observation and acknowledges the address change. This clears **one seat**, not the board. |
+
+**Use without a mouse:** Tab to the board or matrix, use the arrow keys to inspect nearby seats or occupied cells, and use Home/End for the first/last item. The seat picker is another way to reach a position. Selecting a location briefly traces the declared link; selecting from the matrix follows it in the other direction. With the system's reduced-motion setting, the line, labels and selected controls still show the relationship without the traveling effect. Navigation never records a test result.
+
+<details>
+<summary>See the same bench on a narrow screen</summary>
+
+[![Narrow-screen view of the selected layout and its matrix](docs/media/narrow.png)](docs/media/narrow.png)
+
+</details>
+
 ## Give the tester a sheet without the answers
 
 ```sh
@@ -33,6 +51,8 @@ node cli.mjs audit checked-pad.json --out evidence.json --fail-on-findings
 ```
 
 A mismatch is useful evidence; it can be recorded without clearing the seat. The strict audit exits **3** while any seat is unresolved, **2** on invalid input/usage/I/O, or **0** when all reported seats are witnessed. Without the strict flag, 0 means the audit ran. Keep the raw case as well as the report.
+
+To continue on screen, choose **Handoff → Open CLI case** and open `checked-pad.json`, not `evidence.json`. The bench recomputes every seat from the embedded boards, unit and returned observations, so a mismatch remains open. The browser does not follow file paths in a case; `--apply` already embeds the sources. Use **Open session** instead for a versioned workbench session.
 
 ### Use existing native files
 

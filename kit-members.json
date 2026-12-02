@@ -18,7 +18,13 @@
     "docs/media/workbench.png",
     "tools/bench-sheet.mjs",
     "src/case-file.mjs",
-    "examples/PAD-07-blind.html"
+    "examples/PAD-07-blind.html",
+    "docs/media/trace-before.png",
+    "docs/media/trace-after.png",
+    "docs/media/narrow.png",
+    "docs/media/focus.png",
+    "docs/media/cover-320.png",
+    "docs/media/detail.png"
   ],
   "version": "1.0.0"
 }

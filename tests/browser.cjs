@@ -1,6 +1,6 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs/promises'),path=require('node:path');
-const {spawn}=require('node:child_process'),{createInterface}=require('node:readline'),{chromium}=require('playwright');
+const {spawn,spawnSync}=require('node:child_process'),{createInterface}=require('node:readline'),{tmpdir}=require('node:os'),{chromium}=require('playwright');
 const root=path.resolve(__dirname,'..');
 async function localServer(){
   const child=spawn(process.execPath,['cli.mjs','serve','--port','0'],{cwd:root,stdio:['ignore','pipe','pipe'],windowsHide:true});
@@ -33,6 +33,23 @@ async function localServer(){
     assert.equal(await l('#seat-picker').inputValue(),'1,0');assert.match(await l('#inspection .badge').innerText(),/Mismatch/);
     assert.equal(await l('#obs-row').inputValue(),'');assert.equal(await l('#obs-col').inputValue(),'');
     if(process.env.KEYSEAT_QA_SCREENSHOT)await p.screenshot({path:process.env.KEYSEAT_QA_SCREENSHOT});
+    const active=()=>p.evaluate(()=>({id:document.activeElement.id,seat:document.activeElement.dataset.seat,cell:document.activeElement.dataset.cell}));
+    const route=()=>p.evaluate(()=>{const svg=document.getElementById('wire'),line=document.getElementById('wire-base'),box=svg.parentElement.getBoundingClientRect(),s=document.querySelector('#board [aria-pressed=true]').getBoundingClientRect(),c=document.querySelector('#matrix [aria-pressed=true]').getBoundingClientRect();
+      const pts=[line.getPointAtLength(0),line.getPointAtLength(line.getTotalLength())].map(pt=>({x:pt.x+box.x,y:pt.y+box.y}));if(svg.dataset.from==='cell')pts.reverse();
+      const contains=(r,p)=>p.x>=r.left-1&&p.x<=r.right+1&&p.y>=r.top-1&&p.y<=r.bottom+1;return svg.dataset.connected==='true'&&contains(s,pts[0])&&contains(c,pts[1]);});
+    await l('#tab-handoff').focus();await p.keyboard.press('Tab');assert.equal((await active()).seat,'1,0');
+    await p.keyboard.press('ArrowRight');assert.equal((await active()).seat,'2,0');assert.equal(await l('#seat-picker').inputValue(),'2,0');
+    assert(await route(),'Wire endpoints must hit the actual selected seat and declared matrix cell');
+    assert(await l('#wire-pulse').evaluate(e=>e.getAnimations().some(a=>a.effect.getTiming().iterations===1)),'One-shot directional interaction');
+    await p.keyboard.press('Tab');assert.equal((await active()).cell,'0,1');await p.keyboard.press('Home');assert.equal((await active()).cell,'0,0');assert.equal(await l('#seat-picker').inputValue(),'0,0');
+    assert.equal(await l('#wire').getAttribute('data-from'),'cell');assert(await route());await p.keyboard.press('ArrowDown');assert.equal((await active()).cell,'1,0');
+    await l('#trace-seat').focus();await p.keyboard.press('Enter');assert.equal((await active()).seat,'0,1');
+    await p.keyboard.press('End');assert.equal((await active()).seat,'3,2');assert.match(await l('#link-fact').innerText(),/Retired anchor/);assert(await l('#trace-cell').isDisabled());assert.equal(await l('#wire').getAttribute('data-connected'),'false');
+    await p.keyboard.press('Home');assert.equal((await active()).seat,'0,0');await p.keyboard.press('ArrowRight');assert.equal((await active()).seat,'1,0');
+    const relation=await l('#link-fact').innerText();await p.emulateMedia({reducedMotion:'reduce'});await cell('0,2');
+    assert.equal(await l('#link-fact').innerText(),relation);assert(await route());assert.equal(await l('#wire-pulse').evaluate(e=>e.getAnimations().length),0);
+    await l('#note').focus();await p.keyboard.press('ArrowLeft');assert.equal((await active()).id,'note');assert.equal(await l('#seat-picker').inputValue(),'1,0');await p.emulateMedia({reducedMotion:'no-preference'});
+    console.log('ok - keyboard group entry and focus continuity; geometry-aware arrows/Home/End and cross-focus; actual endpoint path, one-shot direction in both directions, reduced-motion parity, no global form interception');
     await cell('0,0');assert.equal(await l('#seat-picker').inputValue(),'0,0');assert.equal(await l('#obs-row').inputValue(),'');
     await cell('0,2');assert.equal(await l('#seat-picker').inputValue(),'1,0');await input(0,2,'Rin','Checked the marked stem with a separate bench reader.');
     assert.equal(await l('#inspection .badge').innerText(),'Review change');await input(0,2,'Rin','Swapped addresses reviewed and observed at the switch.',true);
@@ -60,7 +77,23 @@ async function localServer(){
     assert.match(await l('#board [data-seat="0,0"]').innerText(),/<b>literal<\/b>/);assert.equal(await l('#board [data-seat="0,0"] strong b').count(),0);
     await input(0,0,'Quinn','Duplicate declaration remains on the intake.');assert.equal(await l('#inspection .badge').innerText(),'Blocked');
     await click('#tab-handoff');assert.equal((JSON.parse(await dl('#export-case'))).unitId,'TEST-2');
-    await p.setViewportSize({width:375,height:812});for(const tab of ['bench','inputs','handoff']){await click('#tab-'+tab);assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Overflow at 375px: '+tab);}
+    // Complete a native blind worksheet outside the browser. Import the wrong reading rather than replacing it with the design value.
+    const dir=await fs.mkdtemp(path.join(tmpdir(),'keyseat-roundtrip-')),file=k=>path.join(dir,k),run=(script,args)=>{const x=spawnSync(process.execPath,[path.join(root,script),...args],{encoding:'utf8',cwd:dir});assert.equal(x.status,0,x.stderr);return x.stdout;};
+    const names=['seed.json','blank.tsv','filled.tsv','returned.json','corrected.json'];
+    try{const fresh={...fixture,observations:[]};await fs.writeFile(file('seed.json'),JSON.stringify(fresh));run('tools/bench-sheet.mjs',[file('seed.json'),file('blank.tsv')]);
+      const tsv=await fs.readFile(file('blank.tsv'),'utf8');assert(tsv.includes('1,0\t\t\t\t\t\t'));await fs.writeFile(file('filled.tsv'),tsv.replace('1,0\t\t\t\t\t\t','1,0\tpress\t0\t1\tTess\tRead from labelled physical unit.\tyes'));
+      assert.match(run('tools/bench-sheet.mjs',[file('seed.json'),'--apply',file('filled.tsv'),file('returned.json')]),/mismatch/);
+      await put('#case-file','external.json',JSON.stringify({...fresh,candidateFile:'https://invalid.example/board'}));await msg('External file references');assert.equal(JSON.parse(await dl('#export-case')).unitId,'TEST-2');
+      await put('#case-file','session.json',JSON.stringify(session));await msg('needs a raw case');await put('#session-file','raw.json',JSON.stringify(fresh));await msg('Not a version 1');
+      await l('#case-file').setInputFiles(file('returned.json'));await msg('CLI case opened');assert.equal(await l('#seat-picker').inputValue(),'1,0');assert.equal(await l('.badge').innerText(),'Mismatch');assert.match(await l('.history').innerText(),/Tess/);
+      assert.equal(await l('#obs-col').inputValue(),'');await input(0,2,'Tess','Reread on the same assembly and reviewed the swap.',true);assert.equal(await l('.badge').innerText(),'Witnessed');assert.equal((await active()).id,'record');
+      await click('#tab-handoff');await fs.writeFile(file('corrected.json'),await dl('#export-case'));const checked=JSON.parse(run('cli.mjs',['audit',file('corrected.json')]));assert.equal(checked.rows.find(r=>r.id==='1,0').status,'witnessed');
+      assert.deepEqual(checked.rows.find(r=>r.id==='1,0').observation.cell,[0,2]);assert.equal(checked.sourceId,report.sourceId);
+    }finally{for(const n of names)await fs.rm(file(n),{force:true});await fs.rmdir(dir);}
+    console.log('ok - CLI blind TSV --apply wrong address -> raw case import -> human correction -> CLI audit pass for that seat; external refs and envelope confusion rejected without changing current unit');
+    await p.emulateMedia({reducedMotion:'reduce'});for(const width of [320,375,1024,320]){await p.setViewportSize({width,height:812});for(const tab of ['bench','inputs','handoff']){await click('#tab-'+tab);assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Overflow at '+width+'px: '+tab);}
+      await click('#tab-bench');await cell('0,2');assert(await route(),'Live route after resize to '+width);assert.equal(await l('#wire-pulse').evaluate(e=>e.getAnimations().length),0);}
+    if(process.env.KEYSEAT_NARROW_SCREENSHOT)await p.screenshot({path:process.env.KEYSEAT_NARROW_SCREENSHOT,fullPage:true});
     assert.deepEqual(errors,[]);assert.deepEqual(remote,[]);assert.deepEqual(bad,[]);assert(dialogs.some(s=>s.includes('observations')));
     console.log('ok - new physical unit, strict native JSON selections, shared-cell owners and held records, literal label rendering, phone layout, no external requests or page errors');
   }finally{if(browser)await browser.close();child.kill();}

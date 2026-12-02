@@ -36,6 +36,8 @@ Use `tools/bench-sheet.mjs` to produce an HTML page for paper or an editable TSV
 
 `--apply` imports new rows into a **new, self-contained case**, not into either metadata file. It rejects an empty return, stale binding, altered header, duplicate/unknown seats, malformed fields or a filled line for a seat with existing testimony. Blank rows remain unobserved unless they already had an entry in the source case. Correct the TSV and rerun using a fresh output name. To change existing testimony, resolve the old observation in the workbench rather than silently overwriting it on import.
 
+To finish the shift in the graphical bench, use **Handoff → Open CLI case** on the self-contained output. Board metadata and observations are read from that file; no paths are resolved in the browser. This re-runs the audit rather than trusting a printed/exported status. It is deliberately separate from **Open session**, which checks the saved session's binding.
+
 ## State, privacy and recovery
 
 The browser and CLI call the same deterministic `analyze(case)` function in `src/engine.mjs`. SHA-256 fingerprints cover canonical parsed board objects (sorted object keys; array order preserved). `sourceId` additionally binds the case title, unit identifier and selected variant pair; `auditId` covers that source and the normalized ordered observations. Whitespace changes in raw JSON are not new hardware evidence. Fingerprints detect accidental mismatches; they are not identity signatures.

@@ -17,6 +17,24 @@
 
 [查看完整工作台](docs/media/workbench.png) · [输入格式、判断规则与恢复](docs/architecture.md) · [需求和已有工具](docs/research.md) · [真实 QMK 文件对照](docs/keyboard-control.md)
 
+### 看懂一条键位连线
+
+两张截图选中的都是物理坐标 `1,0` 的 **Mark in**。新版设计把它分到矩阵第 0 行、第 2 列。界面连线画的是**设计定义**，不是实时电信号。
+
+| 复测前 · 仍有差异 | 复测后 · 单键已有具名记录 |
+|---|---|
+| [![Mark in 原有读数 0,1，与设计的 0,2 不符](docs/media/trace-before.png)](docs/media/trace-before.png) | [![同一物理键位，练习复测读数为 0,2，已复核地址变化](docs/media/trace-after.png)](docs/media/trace-after.png) |
+| 原有练习记录是 `[0,1]`，不能按新版期望值算通过。 | 练习复核人录入新的 `[0,2]` 读数，并明确检查过地址变化。只有这个键位完成，不代表整板通过。 |
+
+**不用鼠标也能查：**按 Tab 进入键位图或矩阵，用方向键选择附近键位或可用矩阵格，Home/End 跳到首尾。键位下拉框也能直接定位。从键位查矩阵时，短动画指向设计定义的格子；从矩阵反查则反向。开启系统“减少动态效果”后，仍可通过静态连线、文字和选中状态辨认关系，不依赖动画。导航操作不会写入实测记录。
+
+<details>
+<summary>展开查看窄屏下的同一工作台</summary>
+
+[![窄屏布局下的键位图和矩阵](docs/media/narrow.png)](docs/media/narrow.png)
+
+</details>
+
 ## 给测试人员一张不带答案的盲测表
 
 ```sh
@@ -33,6 +51,8 @@ node cli.mjs audit checked-pad.json --out evidence.json --fail-on-findings
 ```
 
 不符的实测值也是证据，可以记录，但不使该键位通过。严格模式有待复核项时返回 **3**；格式、读写或用法错误返回 **2**；所有报告键位均已见证时返回 **0**。不加严格参数的 0 只表示核对过程完成。请同时保留案例文件，单有报告不能继续录入。
+
+要回到图形界面，选 **Handoff → Open CLI case** 并打开 `checked-pad.json`，不是结果报告 `evidence.json`。工作台会根据内嵌的板卡定义、样机编号和返回的观测值重新核对，不符的键位仍然待查。浏览器不读取案例中引用的本机路径；`--apply` 已把来源嵌入文件。重开之前导出的工作台会话，则使用 **Open session**。
 
 也可用 CLI 直接读两份原始文件。路径相对于案例 JSON；将下例的布局名称替换为文件中真实存在的键名：
 
