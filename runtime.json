@@ -1,0 +1,20 @@
+{
+  "title": "Keyseat Witness",
+  "port": 8802,
+  "publicFiles": [
+    "index.html",
+    "src/app.mjs",
+    "src/engine.mjs",
+    "src/style.css",
+    "examples/case.json"
+  ],
+  "fileFields": {
+    "baseline": "json",
+    "candidate": "json",
+    "observations": "json"
+  },
+  "clearStatuses": [
+    "witnessed"
+  ],
+  "use": "baselineFile/candidateFile accept native QMK keyboard metadata JSON; observationsFile is an explicit operator-entered JSON array."
+}

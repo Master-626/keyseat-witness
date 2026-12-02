@@ -1,0 +1,24 @@
+{
+  "slug": "keyseat-witness",
+  "members": [
+    "LICENSE",
+    "README.md",
+    "README.zh-CN.md",
+    "cli.mjs",
+    "runtime.json",
+    "index.html",
+    "src/app.mjs",
+    "src/engine.mjs",
+    "src/style.css",
+    "examples/case.json",
+    "docs/architecture.md",
+    "docs/research.md",
+    "docs/keyboard-control.md",
+    "docs/media/cover.png",
+    "docs/media/workbench.png",
+    "tools/bench-sheet.mjs",
+    "src/case-file.mjs",
+    "examples/PAD-07-blind.html"
+  ],
+  "version": "1.0.0"
+}

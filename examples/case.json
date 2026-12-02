@@ -1,0 +1,403 @@
+{
+  "title": "Spindle / revision B bench",
+  "unitId": "PAD-07",
+  "baselineVariant": "LAYOUT_split",
+  "candidateVariant": "LAYOUT_split",
+  "baseline": {
+    "keyboard_name": "Spindle proof pad",
+    "manufacturer": "Bench exercise",
+    "matrix_pins": {
+      "rows": [
+        "D0",
+        "D1",
+        "D2"
+      ],
+      "cols": [
+        "B0",
+        "B1",
+        "B2",
+        "B3"
+      ]
+    },
+    "diode_direction": "COL2ROW",
+    "layouts": {
+      "LAYOUT_split": {
+        "layout": [
+          {
+            "label": "Index",
+            "matrix": [
+              0,
+              0
+            ],
+            "x": 0,
+            "y": 0
+          },
+          {
+            "label": "Mark in",
+            "matrix": [
+              0,
+              1
+            ],
+            "x": 1,
+            "y": 0
+          },
+          {
+            "label": "Mark out",
+            "matrix": [
+              0,
+              2
+            ],
+            "x": 2,
+            "y": 0
+          },
+          {
+            "label": "Hold",
+            "matrix": [
+              0,
+              3
+            ],
+            "x": 3,
+            "y": 0
+          },
+          {
+            "label": "Page",
+            "matrix": [
+              1,
+              0
+            ],
+            "x": 0,
+            "y": 1
+          },
+          {
+            "label": "Zoom",
+            "matrix": [
+              1,
+              1
+            ],
+            "x": 1,
+            "y": 1
+          },
+          {
+            "label": "Take",
+            "matrix": [
+              1,
+              2
+            ],
+            "x": 2.5,
+            "y": 1
+          },
+          {
+            "label": "Review",
+            "matrix": [
+              2,
+              0
+            ],
+            "x": 0,
+            "y": 2,
+            "w": 2
+          },
+          {
+            "label": "Loop",
+            "matrix": [
+              2,
+              2
+            ],
+            "x": 3,
+            "y": 2
+          }
+        ]
+      },
+      "LAYOUT_wide": {
+        "layout": [
+          {
+            "label": "Index",
+            "matrix": [
+              0,
+              0
+            ],
+            "x": 0,
+            "y": 0
+          },
+          {
+            "label": "Cue",
+            "matrix": [
+              0,
+              1
+            ],
+            "x": 1,
+            "y": 0,
+            "w": 2
+          },
+          {
+            "label": "Hold",
+            "matrix": [
+              0,
+              3
+            ],
+            "x": 3,
+            "y": 0
+          },
+          {
+            "label": "Page",
+            "matrix": [
+              1,
+              0
+            ],
+            "x": 0,
+            "y": 1
+          },
+          {
+            "label": "Zoom",
+            "matrix": [
+              1,
+              1
+            ],
+            "x": 1,
+            "y": 1,
+            "w": 1.25
+          },
+          {
+            "label": "Take",
+            "matrix": [
+              1,
+              2
+            ],
+            "x": 2.5,
+            "y": 1
+          },
+          {
+            "label": "Review",
+            "matrix": [
+              2,
+              0
+            ],
+            "x": 0,
+            "y": 2,
+            "w": 2
+          },
+          {
+            "label": "Loop",
+            "matrix": [
+              2,
+              2
+            ],
+            "x": 2,
+            "y": 2
+          }
+        ]
+      }
+    }
+  },
+  "candidate": {
+    "keyboard_name": "Spindle proof pad",
+    "manufacturer": "Bench exercise",
+    "matrix_pins": {
+      "rows": [
+        "D0",
+        "D1",
+        "D2"
+      ],
+      "cols": [
+        "B0",
+        "B1",
+        "B2",
+        "B3"
+      ]
+    },
+    "diode_direction": "COL2ROW",
+    "layouts": {
+      "LAYOUT_split": {
+        "layout": [
+          {
+            "label": "Index",
+            "matrix": [
+              0,
+              0
+            ],
+            "x": 0,
+            "y": 0
+          },
+          {
+            "label": "Mark in",
+            "matrix": [
+              0,
+              2
+            ],
+            "x": 1,
+            "y": 0
+          },
+          {
+            "label": "Mark out",
+            "matrix": [
+              0,
+              1
+            ],
+            "x": 2,
+            "y": 0
+          },
+          {
+            "label": "Hold",
+            "matrix": [
+              0,
+              3
+            ],
+            "x": 3,
+            "y": 0
+          },
+          {
+            "label": "Page",
+            "matrix": [
+              1,
+              0
+            ],
+            "x": 0,
+            "y": 1
+          },
+          {
+            "label": "Zoom",
+            "matrix": [
+              1,
+              1
+            ],
+            "x": 1,
+            "y": 1,
+            "w": 1.25
+          },
+          {
+            "label": "Take",
+            "matrix": [
+              1,
+              2
+            ],
+            "x": 2.5,
+            "y": 1
+          },
+          {
+            "label": "Review",
+            "matrix": [
+              2,
+              0
+            ],
+            "x": 0,
+            "y": 2,
+            "w": 2
+          },
+          {
+            "label": "Loop",
+            "matrix": [
+              2,
+              2
+            ],
+            "x": 2,
+            "y": 2
+          }
+        ]
+      },
+      "LAYOUT_wide": {
+        "layout": [
+          {
+            "label": "Index",
+            "matrix": [
+              0,
+              0
+            ],
+            "x": 0,
+            "y": 0
+          },
+          {
+            "label": "Cue",
+            "matrix": [
+              0,
+              1
+            ],
+            "x": 1,
+            "y": 0,
+            "w": 2
+          },
+          {
+            "label": "Hold",
+            "matrix": [
+              0,
+              3
+            ],
+            "x": 3,
+            "y": 0
+          },
+          {
+            "label": "Page",
+            "matrix": [
+              1,
+              0
+            ],
+            "x": 0,
+            "y": 1
+          },
+          {
+            "label": "Zoom",
+            "matrix": [
+              1,
+              1
+            ],
+            "x": 1,
+            "y": 1,
+            "w": 1.25
+          },
+          {
+            "label": "Take",
+            "matrix": [
+              1,
+              2
+            ],
+            "x": 2.5,
+            "y": 1
+          },
+          {
+            "label": "Review",
+            "matrix": [
+              2,
+              0
+            ],
+            "x": 0,
+            "y": 2,
+            "w": 2
+          },
+          {
+            "label": "Loop",
+            "matrix": [
+              2,
+              2
+            ],
+            "x": 2,
+            "y": 2
+          }
+        ]
+      }
+    }
+  },
+  "observations": [
+    {
+      "seat": "1,0",
+      "kind": "press",
+      "cell": [
+        0,
+        1
+      ],
+      "reviewer": "Demo operator",
+      "note": "Synthetic exercise: the mark-in switch still reports the former address.",
+      "reviewChanges": true,
+      "sourceId": "b839995a41d7b33d95c83c9ea1bebcfa97d62d323e883491820bd285d4f71bdc"
+    },
+    {
+      "seat": "3,0",
+      "kind": "press",
+      "cell": [
+        0,
+        3
+      ],
+      "reviewer": "Demo operator",
+      "note": "Synthetic exercise: recorded the hold switch on assembly PAD-07.",
+      "reviewChanges": false,
+      "sourceId": "b839995a41d7b33d95c83c9ea1bebcfa97d62d323e883491820bd285d4f71bdc"
+    }
+  ]
+}
