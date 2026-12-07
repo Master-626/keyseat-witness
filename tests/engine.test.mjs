@@ -81,6 +81,35 @@ test('no logical matrix size is guessed from selected keys; explicit sane native
   delete records(c)[0].matrix;assert.match(at(analyze(c),'0,0').reason,/Missing or invalid/);
   records(c)[0].matrix=[3,0];assert.match(at(analyze(c),'0,0').reason,/outside declared bounds/);
 });
+test('lite custom scanning blocks matching presses on either side of a revision comparison',()=>{
+  for(const side of ['baseline','candidate']){
+    const c=blank();c[side].matrix_pins.custom_lite=true;
+    const q=withObs(c,say(c)),r=at(q,'0,0');
+    assert.equal(r.status,'blocked',side+' lite custom scanning must not become witnessed');
+    assert.match(r.reason,/custom scanning is outside this simple matrix bench/);
+    assert.ok(q.matrices[side].issues.some(s=>s.includes('custom scanning')));
+    assert.equal(q.counts.witnessed,0);
+  }
+});
+test('absent or explicitly disabled lite custom scanning preserves ordinary matrix witnesses',()=>{
+  for(const enabled of [undefined,false]){
+    const c=blank();
+    for(const side of ['baseline','candidate']){
+      if(enabled!==undefined)c[side].matrix_pins.custom_lite=enabled;
+    }
+    const q=withObs(c,say(c));
+    assert.equal(at(q,'0,0').status,'witnessed');
+    assert.deepEqual(q.matrices.baseline.issues,[]);
+    assert.deepEqual(q.matrices.candidate.issues,[]);
+  }
+});
+test('a retired vacancy cannot bypass a candidate lite custom scanning hold',()=>{
+  const c=blank();c.candidate.matrix_pins.custom_lite=true;
+  const r=at(withObs(c,say(c,'3,2',{kind:'vacant',cell:null,reviewChanges:true})),'3,2');
+  assert.equal(r.after,null);
+  assert.equal(r.status,'blocked');
+  assert.match(r.reason,/Candidate: Split, direct or custom scanning/);
+});
 test('rotation, complex ISO-style outlines, encoder and stepped shapes do not become rectangular witnesses',()=>{
   for(const mod of [{r:10},{ry:4},{w2:1},{w:1.25,h:2},{encoder:0},{stepped:true},{decal:true}]){
     const c=blank();Object.assign(records(c)[0],mod);
