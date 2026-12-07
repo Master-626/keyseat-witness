@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Shared transport is deliberately small. All domain logic lives in this product's engine.
 import {createServer} from 'node:http';import path from 'node:path';import {fileURLToPath} from 'node:url';
-import {stat,readFile,writeFile} from 'node:fs/promises';import {analyze} from './src/engine.mjs';
+import {readFile,writeFile} from 'node:fs/promises';import {analyze} from './src/engine.mjs';
 const root=path.dirname(fileURLToPath(import.meta.url));
 const manifest=JSON.parse(await readFile(path.join(root,'runtime.json'),'utf8'));
 const help=manifest.title+' 1.0.0\n  node cli.mjs serve [--port 0]\n  node cli.mjs demo <new-case.json>\n  node cli.mjs audit <case.json> [--out report.json] [--fail-on-findings]\n'+manifest.use;
@@ -11,7 +11,7 @@ async function run(){const args=process.argv.slice(2),cmd=args.shift()||'serve';
  if(cmd==='demo'&&args.length===1){await writeFile(args[0],await readFile(path.join(root,'examples/case.json')),{flag:'wx'});return}
  if(cmd==='audit'){
  const f=args.shift();if(!f)throw Error(help);let out,fail=false;
- while(args.length){const k=args.shift();if(k==='--out'&&args.length&&!out)out=args.shift();else if(k==='--fail-on-findings')fail=true;else throw Error('Invalid or missing argument: '+k)}
+ while(args.length){const k=args.shift();if(k==='--out'&&out===undefined&&args[0]&&!args[0].startsWith('--'))out=args.shift();else if(k==='--fail-on-findings')fail=true;else throw Error('Invalid or missing argument: '+k)}
  const c=await loadCase(f);
  const result=await analyze(c),blob=JSON.stringify(result,null,2)+'\n';if(out)await writeFile(out,blob,{flag:'wx'});else process.stdout.write(blob);
  if(fail&&result.rows.some(r=>!manifest.clearStatuses.includes(r.status)))process.exitCode=3;return}
