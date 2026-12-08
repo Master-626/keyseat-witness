@@ -89,7 +89,7 @@ function matrixBounds(board){
   }
   if(rows===null)issues.push('No supported declared matrix bounds; do not infer them from the highest switch coordinate');
   if(board.split?.enabled===true||board.split===true||board.features?.split===true||pins?.direct!==undefined||board.custom_matrix===true||
-    (board.matrix_pins?.custom!==undefined&&board.matrix_pins.custom!==false)||board.features?.custom_matrix===true)
+    ['custom','custom_lite'].some(k=>pins?.[k]!==undefined&&pins[k]!==false)||board.features?.custom_matrix===true)
     issues.push('Split, direct or custom scanning is outside this simple matrix bench');
   return {rows,cols,issues};
 }

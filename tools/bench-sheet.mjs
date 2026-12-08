@@ -5,8 +5,14 @@ const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replac
 const writeNew=(file,data)=>writeFile(file,data,{flag:'wx'}),columns=['seat','kind','row','column','reviewer','note','reviewChanges'];
 async function run(){
  const [input,mode,pathOrBlank,out,...rest]=process.argv.slice(2);
- if(!input||!mode||rest.length)throw Error('Use: bench-sheet.mjs case.json new-sheet.html|new-sheet.tsv  OR  case.json --apply filled.tsv new-case.json');
- const c=await loadCase(input),a=await analyze(c),ids=a.rows.map(r=>r.id),magic='Keyseat bench v1\t'+a.sourceId;
+ const usage='Use: bench-sheet.mjs case.json new-sheet.html|new-sheet.tsv [--unobserved-only]  OR  case.json --apply filled.tsv new-case.json';
+ if(!input||!mode||rest.length)throw Error(usage);
+ const unobservedOnly=mode!=='--apply'&&pathOrBlank==='--unobserved-only';
+ if(mode==='--apply'){
+  if([pathOrBlank,out].includes('--unobserved-only'))throw Error('--unobserved-only is only available when creating a worksheet');
+ }else if(out!==undefined||(pathOrBlank!==undefined&&!unobservedOnly))throw Error(usage);
+ const c=await loadCase(input),a=await analyze(c),ids=a.rows.filter(r=>!unobservedOnly||r.observations.length===0).map(r=>r.id),magic='Keyseat bench v1\t'+a.sourceId;
+ if(unobservedOnly&&!ids.length)throw Error('No unobserved seats; no file written');
  if(mode==='--apply'){
   if(!pathOrBlank||!out)throw Error('Missing filled.tsv or new-case.json');
   // Retain trailing tab delimiters in the last row; remove only line endings.
@@ -24,7 +30,7 @@ async function run(){
   const next={...c,observations:[...(c.observations||[]),...adds]},report=await analyze(next);await writeNew(out,JSON.stringify(next,null,2)+'\n');
   for(const o of adds)console.log(o.seat+' → '+report.rows.find(r=>r.id===o.seat)?.status);return;
  }
- if(pathOrBlank||out)throw Error('Too many arguments');if(mode.toLowerCase().endsWith('.tsv')){
+ if(mode.toLowerCase().endsWith('.tsv')){
  await writeNew(mode,[magic,columns.join('\t'),...ids.map(id=>[id,'','','','','',''].join('\t'))].join('\n')+'\n');return;}
  if(!mode.toLowerCase().endsWith('.html'))throw Error('Create an HTML or TSV worksheet');
  const table=ids.map(s=>'<tr><th scope="row">'+esc(s)+'</th><td></td><td></td><td></td><td></td></tr>').join('');

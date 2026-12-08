@@ -6,9 +6,17 @@
 
 **Which switches on *this assembled keyboard* have actually been checked against the new layout?** Pick the reference and candidate QMK variants for one identified unit. Inspect each physical seat, compare its old and new matrix address, and record the row/column an independent bench procedure reported. A matching drawing alone never counts as a witnessed switch.
 
+Use Keyseat Witness to compare two complete QMK metadata files, issue blind worksheets to a separate tester, and carry named observations into a reviewable handoff. The browser workbench and Node CLI use the same deterministic analysis. Board files and observations stay local; the tool does not communicate with your keyboard.
+
 ## Start at the switch bench
 
-Unzip the release and run `node cli.mjs serve --port 0` with **Node.js 22+**. Open the printed loopback address. No runtime packages, account, flashing tools or keyboard permissions are needed.
+Unzip the release, open a terminal in its directory, and use **Node.js 22+**:
+
+```sh
+node cli.mjs serve --port 0
+```
+
+Open the printed `http://127.0.0.1:.../` address. Port `0` chooses an available port; omitting `--port` uses port `8802`. No `npm install`, account, flashing tools or keyboard permissions are needed to use the workbench or CLI. Run the server to use the browser interface; the hosted walkthrough linked above is a separate demonstration.
 
 1. **Switch bench** opens the original PAD-07 exercise. Select physical seat `1,0` (Mark in). Its recorded press reports `[0,1]`, while the revision specifies `[0,2]`. Select a matrix cell to locate the physical seat in the chosen variant. This is inspection, not recording.
 2. Try the untouched seat `0,0`. In the exercise only, enter the fictional bench observation “press, row 0, column 0,” your name and a note marked *exercise*. The seat becomes witnessed. The first seat still has its mismatch. At a real bench, transcribe the **independently observed** result; a typed keycode, key legend or expected value is not a matrix observation.
@@ -50,7 +58,35 @@ node tools/bench-sheet.mjs pad.json --apply bench.tsv checked-pad.json
 node cli.mjs audit checked-pad.json --out evidence.json --fail-on-findings
 ```
 
-A mismatch is useful evidence; it can be recorded without clearing the seat. The strict audit exits **3** while any seat is unresolved, **2** on invalid input/usage/I/O, or **0** when all reported seats are witnessed. Without the strict flag, 0 means the audit ran. Keep the raw case as well as the report.
+A mismatch is useful evidence; it can be recorded without clearing the seat. All output paths must be new: neither the CLI nor the worksheet tool overwrites an existing file. Keep the raw case as well as the report.
+
+### Continue with untouched seats only
+
+For a second pass, generate a worksheet containing only anchors that have **no observation records**:
+
+```sh
+node tools/bench-sheet.mjs checked-pad.json remaining.tsv --unobserved-only
+node tools/bench-sheet.mjs checked-pad.json remaining.html --unobserved-only
+node tools/bench-sheet.mjs checked-pad.json --apply remaining.tsv next-pad.json
+```
+
+Fill the TSV before applying it. The optional filter keeps the same blank fields and revision binding as a full worksheet. It excludes every seat with existing evidence, including mismatched, stale or blocked observations, because `--apply` only appends new records. Resolve and replace existing testimony explicitly in the workbench. An unobserved seat can still have a metadata issue; recording it does not remove that hold. If every seat already has evidence, filtered generation exits **2** with an explanatory message and writes no file. Without the flag, generation still includes all seats.
+
+### CLI audit and exit codes
+
+```sh
+node cli.mjs audit pad.json
+node cli.mjs audit pad.json --fail-on-findings --out evidence.json
+node cli.mjs --help
+```
+
+An audit prints JSON to standard output unless `--out` supplies a new file path. Both option orders are accepted. `--out` requires a nonempty path; to use a filename beginning with `--`, prefix it with `./`, for example `--out ./--report.json`.
+
+| Exit code | Meaning |
+|---|---|
+| `0` | The command succeeded. An audit requires all seats to be witnessed only when `--fail-on-findings` is set. |
+| `2` | Invalid input, arguments or file operation. Missing output arguments are errors, not filenames for other options. |
+| `3` | A strict audit completed and at least one seat remains unresolved. Its JSON report is still written. |
 
 To continue on screen, choose **Handoff → Open CLI case** and open `checked-pad.json`, not `evidence.json`. The bench recomputes every seat from the embedded boards, unit and returned observations, so a mismatch remains open. The browser does not follow file paths in a case; `--apply` already embeds the sources. Use **Open session** instead for a versioned workbench session.
 
@@ -68,9 +104,42 @@ To continue on screen, choose **Handoff → Open CLI case** and open `checked-pa
 }
 ```
 
-File references are relative to the case JSON. Replace both variant names with actual keys in your files. Use self-contained metadata rather than an incomplete directory fragment that depends on QMK's parent/inheritance resolution. The tool does not run firmware code, diagnose PCB faults or certify switch timing, safety or production readiness.
+File references are relative to the case JSON, even when you run the CLI from another directory. Replace both variant names with actual keys in your files. You can embed `baseline`, `candidate` and `observations` directly, or use the corresponding `baselineFile`, `candidateFile` and `observationsFile` JSON references; do not supply both forms for the same input. Use complete metadata rather than an incomplete directory fragment that depends on QMK's parent/inheritance resolution.
 
-**For maintainers:** from a source checkout run `npm test` and `python tools/package_smoke.py`. The smoke check rebuilds and compares two ZIPs and audits the extracted exercise. `python tools/package.py` builds the release kit. Browser checks use `npm ci --ignore-scripts`, then `npm run test:browser` with Chrome (`CHROME_PATH` can select the executable). Compare the downloaded kit to the release's `SHA256SUMS.txt`.
+### Supported scope
+
+The bench supports axis-aligned rectangular seats on a simple matrix with explicit bounds, up to 64 rows and 64 columns. It does not infer matrix dimensions from the largest coordinate. Split keyboards, direct-pin scanning, custom scanning (including `matrix_pins.custom_lite`), ambiguous assignments and unsupported geometry remain blocked. See [the format and witness rules](docs/architecture.md) for the complete limits and status definitions.
+
+The tool does not run firmware code, diagnose PCB faults or certify switch timing, safety or production readiness. A `witnessed` status means a named observation agrees with this specific unit and selected revision pair, with its listed changes reviewed.
+
+## Development and verification
+
+From a source checkout, use Node.js 22+ and Python 3.12+ for packaging:
+
+```sh
+npm run lint
+npm test
+npm run build
+python tools/package_smoke.py
+```
+
+- **Lint** uses Node's JavaScript syntax checker and checks JSON plus text hygiene, including conflict markers, trailing whitespace and final newlines. It needs no installed packages and does not perform semantic JavaScript linting.
+- **Tests** use the built-in `node:test` runner and run offline without installing dependencies. The optional pinned upstream control is skipped unless `KEYSEAT_NATIVE_JSON` points to the exact file documented in [the upstream format check](docs/keyboard-control.md); no test downloads it.
+- **Build** runs `python tools/package.py`, producing the deterministic offline kit and `SHA256SUMS.txt` in `dist/`. It requires every file in `kit-members.json`, including the original media. A source copy with media removed can run lint and unit tests, but cannot produce a complete release kit.
+- **Package smoke** rebuilds two ZIPs, compares their bytes, and audits the extracted example. Missing release members remain errors.
+
+The separate browser suite requires the pinned development dependency and an installed Chrome browser:
+
+```sh
+npm ci --ignore-scripts
+npm run test:browser
+```
+
+Set `CHROME_PATH` to select a Chrome/Chromium executable. CI runs lint, tests, build and the package smoke check on Ubuntu and Windows, plus the browser suite on Ubuntu; failures remain blocking. Compare a downloaded release kit to its `SHA256SUMS.txt`.
+
+## 中文简介
+
+Keyseat Witness 是本地运行的 QMK 键盘装配核对工具：比较指定的新旧布局，为独立测试人员生成不含期望矩阵答案的盲测表，再按实物编号登记具名观测与改版复核。使用 Node.js 22+ 执行 `node cli.mjs serve --port 0` 即可启动，无需安装运行时依赖。新增 `--unobserved-only` 可只生成尚无观测记录的键位；已有不符或过期记录需在工作台明确处理。严格审计有未完成项时返回 `3`，输入或参数错误返回 `2`。详见[完整中文说明](README.zh-CN.md)。
 
 [MIT license](LICENSE). Independent, AI-assisted project, not an official QMK or KBDfans product.
 

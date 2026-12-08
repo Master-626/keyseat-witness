@@ -52,6 +52,20 @@ node cli.mjs audit checked-pad.json --out evidence.json --fail-on-findings
 
 不符的实测值也是证据，可以记录，但不使该键位通过。严格模式有待复核项时返回 **3**；格式、读写或用法错误返回 **2**；所有报告键位均已见证时返回 **0**。不加严格参数的 0 只表示核对过程完成。请同时保留案例文件，单有报告不能继续录入。
 
+### 只发放尚未记录的键位
+
+已有部分观测时，可为下一位测试人员只生成**没有任何观测记录**的键位：
+
+```sh
+node tools/bench-sheet.mjs checked-pad.json remaining.tsv --unobserved-only
+node tools/bench-sheet.mjs checked-pad.json remaining.html --unobserved-only
+node tools/bench-sheet.mjs checked-pad.json --apply remaining.tsv next-pad.json
+```
+
+填写 TSV 后再执行导回命令。筛选后的表格仍保留原有版本绑定和空白输入栏；已有记录的键位都会排除，包括不符、过期或被阻止的观测，因为 `--apply` 只追加记录。更正旧记录仍需在工作台明确处理。没有观测的键位也可能有元数据问题，录入后不会自动解除这些问题。若所有键位均已有记录，筛选生成会报错并返回 **2**，不写文件。不加参数时仍生成全部键位。
+
+所有输出路径必须是新文件，程序不会覆盖已有文件。`--out` 必须跟非空路径，不会把后面的 `--fail-on-findings` 当成文件名；如确需以 `--` 开头的名称，可使用 `--out ./--report.json`。严格参数可以放在 `--out` 前或后，返回 **3** 时仍会输出完整 JSON 报告。
+
 要回到图形界面，选 **Handoff → Open CLI case** 并打开 `checked-pad.json`，不是结果报告 `evidence.json`。工作台会根据内嵌的板卡定义、样机编号和返回的观测值重新核对，不符的键位仍然待查。浏览器不读取案例中引用的本机路径；`--apply` 已把来源嵌入文件。重开之前导出的工作台会话，则使用 **Open session**。
 
 也可用 CLI 直接读两份原始文件。路径相对于案例 JSON；将下例的布局名称替换为文件中真实存在的键名：
@@ -62,7 +76,24 @@ node cli.mjs audit checked-pad.json --out evidence.json --fail-on-findings
 
 导入完整的独立元数据，而非需要依赖 QMK 目录继承才能解释的片段。工具不运行固件、不诊断硬件故障，也不凭一次矩阵见证推断开关时序或生产质量。
 
-**源码复验**：运行 `npm test`、`python tools/package_smoke.py`；后者从源文件生成两份 ZIP、比对字节并运行解压后的案例。`python tools/package.py` 可生成发行包。浏览器测试先运行 `npm ci --ignore-scripts`，再用 Chrome 执行 `npm run test:browser`（可设置 `CHROME_PATH`）。下载后用 Release 附带的 `SHA256SUMS.txt` 核对文件。
+支持有明确边界的简单矩阵和轴对齐矩形键位，矩阵最多 64 行、64 列。分体键盘、直连引脚、自定义扫描（包括 `matrix_pins.custom_lite`）、歧义分配及不支持的几何形状均不能签核。输入可直接内嵌 `baseline`、`candidate`、`observations`，或使用对应的 `*File` JSON 路径，但同一输入不能同时采用两种形式。路径始终相对于案例文件。
+
+## 源码复验
+
+使用 Node.js 22+，打包另需 Python 3.12+：
+
+```sh
+npm run lint
+npm test
+npm run build
+python tools/package_smoke.py
+```
+
+`lint` 无需安装包，检查 JavaScript 语法、JSON 以及冲突标记、行尾空格和末尾换行等文本规范，不进行语义级 JavaScript 检查。单元测试使用 `node:test`，可离线运行；只有设置 `KEYSEAT_NATIVE_JSON` 指向[文档规定的上游文件](docs/keyboard-control.md)时，才执行可选的原生格式对照，测试本身不下载文件。
+
+`npm run build` 调用原有 `python tools/package.py`，在 `dist/` 生成确定性的离线包及 `SHA256SUMS.txt`。烟雾检查生成两份 ZIP、比对字节并运行解压后的案例。打包必须包含 `kit-members.json` 列出的全部成员及原始图片；删去媒体的源码副本可以运行 lint 和单元测试，但不能生成完整发行包，缺少成员仍会报错。
+
+浏览器测试先运行 `npm ci --ignore-scripts`，再用已安装的 Chrome 执行 `npm run test:browser`，或设置 `CHROME_PATH` 指向 Chrome/Chromium。CI 保留 Ubuntu、Windows 的离线检查和 Ubuntu 浏览器检查，增加 lint 与构建步骤，错误不会被忽略。下载后用 Release 附带的 `SHA256SUMS.txt` 核对文件。
 
 [MIT 许可](LICENSE)。独立制作，开发使用了 AI 辅助，非 QMK 或 KBDfans 官方产品。
 
